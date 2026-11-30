@@ -68,7 +68,7 @@ jobs:
       - name: Start world database
         run: docker compose up --build -d world
       - name: Run population reports
-        run: java -jar population/target/*-jar-with-dependencies.jar
+        run: java -jar population/target/population.jar
         env:
           DB_HOST: localhost
           DB_PORT: "33061"
@@ -79,7 +79,7 @@ jobs:
           prerelease: false
           automatic_release_tag: "latest"
           files: |
-            population/target/*-jar-with-dependencies.jar
+            population/target/population.jar
       - name: Stop database
         if: always()
         run: docker compose down
