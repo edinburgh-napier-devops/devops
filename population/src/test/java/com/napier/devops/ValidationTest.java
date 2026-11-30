@@ -8,7 +8,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Input validation and isolated H2 query tests for all 32 reports. */
-public class ValidationTest
+class ValidationTest
 {
     static App app;
 
@@ -20,71 +20,73 @@ public class ValidationTest
     @Test
     void topCountriesInRegionNull()
     {
-        assertNull(app.topCountriesInRegion(null, 5));
+        assertNull(app.topCountriesInRegion(null, 5), "Null region should return null");
     }
 
     @Test
     void topCountriesInRegionEmpty()
     {
-        assertNull(app.topCountriesInRegion("", 5));
+        assertNull(app.topCountriesInRegion("", 5), "Empty region should return null");
     }
 
     @Test
     void topCountriesInRegionBlank()
     {
-        assertNull(app.topCountriesInRegion("   ", 5));
+        assertNull(app.topCountriesInRegion("   ", 5), "Blank region should return null");
     }
 
     @Test
     void topCountriesInRegionZeroN()
     {
-        assertNull(app.topCountriesInRegion("Western Europe", 0));
+        assertNull(app.topCountriesInRegion("Western Europe", 0), "Zero limit should return null");
     }
 
     @Test
     void topCountriesInRegionNegativeN()
     {
-        assertNull(app.topCountriesInRegion("Western Europe", -10));
+        assertNull(app.topCountriesInRegion("Western Europe", -10), "Negative limit should return null");
     }
 
     // Report 28 - Missing region
     @Test
     void regionPopulationNull()
     {
-        assertEquals(0, app.regionPopulation(null));
+        assertEquals(0, app.regionPopulation(null), "Null region should have zero population");
     }
 
     @Test
     void regionPopulationEmpty()
     {
-        assertEquals(0, app.regionPopulation(""));
+        assertEquals(0, app.regionPopulation(""), "Empty region should have zero population");
     }
 
     @Test
     void regionPopulationBlank()
     {
-        assertEquals(0, app.regionPopulation("   "));
+        assertEquals(0, app.regionPopulation("   "), "Blank region should have zero population");
     }
 
     // Report 29 - Missing country
     @Test
     void countryPopulationNull()
     {
-        assertEquals(0, app.countryPopulation(null));
+        assertEquals(0, app.countryPopulation(null), "Null country should have zero population");
     }
 
     @Test
     void countryPopulationEmpty()
     {
-        assertEquals(0, app.countryPopulation(""));
+        assertEquals(0, app.countryPopulation(""), "Empty country should have zero population");
     }
 
     @Test
     void countryPopulationBlank()
     {
-        assertEquals(0, app.countryPopulation("   "));
+        assertEquals(0, app.countryPopulation("   "), "Blank country should have zero population");
     }
 
+    // Report queries need several checks to verify the results.
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Nested
     class ReportQueries
     {
@@ -133,25 +135,25 @@ public class ValidationTest
         // Compare the whole list to check both the results and their order.
         private void assertCountries(List<Country> actual, String... codes)
         {
-            assertNotNull(actual);
-            assertEquals(List.of(codes), actual.stream().map(Country::getCode).toList());
+            assertNotNull(actual, "Country list is null");
+            assertEquals(List.of(codes), actual.stream().map(Country::getCode).toList(), "Incorrect countries or population order");
         }
 
         private void assertCities(List<City> actual, String... names)
         {
-            assertNotNull(actual);
-            assertEquals(List.of(names), actual.stream().map(City::getName).toList());
+            assertNotNull(actual, "City list is null");
+            assertEquals(List.of(names), actual.stream().map(City::getName).toList(), "Incorrect cities or population order");
         }
 
         // Check the split between city and non-city populations.
         private void assertPopulation(Population actual, String name, long total, long urban)
         {
-            assertEquals(name, actual.getName());
-            assertEquals(total, actual.getTotalPopulation());
-            assertEquals(urban, actual.getPopulationInCities());
-            assertEquals(total - urban, actual.getPopulationNotInCities());
-            assertEquals(100.0 * urban / total, actual.getPercentageInCities(), 0.01);
-            assertEquals(100.0 * (total - urban) / total, actual.getPercentageNotInCities(), 0.01);
+            assertEquals(name, actual.getName(), "Incorrect location name");
+            assertEquals(total, actual.getTotalPopulation(), "Incorrect total population");
+            assertEquals(urban, actual.getPopulationInCities(), "Incorrect city population");
+            assertEquals(total - urban, actual.getPopulationNotInCities(), "Incorrect non-city population");
+            assertEquals(100.0 * urban / total, actual.getPercentageInCities(), 0.01, "Incorrect city percentage");
+            assertEquals(100.0 * (total - urban) / total, actual.getPercentageNotInCities(), 0.01, "Incorrect non-city percentage");
         }
 
         // Report 1 - All countries in the world
@@ -238,11 +240,11 @@ public class ValidationTest
             List<Country> countries = queryApp.topCountriesInRegion("Southern and Central Asia", 10);
             assertCountries(countries, "IND", "AFG");
             Country country = countries.get(0);
-            assertEquals("India", country.getName());
-            assertEquals("Asia", country.getContinent());
-            assertEquals("Southern and Central Asia", country.getRegion());
-            assertEquals(1013662000L, country.getPopulation());
-            assertEquals("New Delhi", country.getCapital());
+            assertEquals("India", country.getName(), "Incorrect country name");
+            assertEquals("Asia", country.getContinent(), "Incorrect continent");
+            assertEquals("Southern and Central Asia", country.getRegion(), "Incorrect region");
+            assertEquals(1013662000L, country.getPopulation(), "Incorrect population for India");
+            assertEquals("New Delhi", country.getCapital(), "Incorrect capital for India");
         }
 
         @Test
@@ -250,14 +252,14 @@ public class ValidationTest
         {
             List<Country> countries = queryApp.topCountriesInRegion("Southern and Central Asia", 1);
             assertCountries(countries, "IND");
-            assertEquals("India", countries.get(0).getName());
-            assertEquals(1013662000L, countries.get(0).getPopulation());
+            assertEquals("India", countries.get(0).getName(), "India should be first");
+            assertEquals(1013662000L, countries.get(0).getPopulation(), "Incorrect population for India");
         }
 
         @Test
         void topCountriesInRegionUnknownRegion()
         {
-            assertNull(queryApp.topCountriesInRegion("Unknown Region", 10));
+            assertNull(queryApp.topCountriesInRegion("Unknown Region", 10), "Unknown region should return null");
         }
 
         // Report 7 - All cities in the world
@@ -272,12 +274,12 @@ public class ValidationTest
         void cityFieldsAreMappedCorrectly()
         {
             City city = queryApp.allCitiesInWorld().get(0);
-            assertEquals(4L, city.getId());
-            assertEquals("Mumbai", city.getName());
-            assertEquals("IND", city.getCountryCode());
-            assertEquals("India", city.getCountryName());
-            assertEquals("Maharashtra", city.getDistrict());
-            assertEquals(4000000L, city.getPopulation());
+            assertEquals(4L, city.getId(), "Incorrect city ID");
+            assertEquals("Mumbai", city.getName(), "Incorrect city name");
+            assertEquals("IND", city.getCountryCode(), "Incorrect country code");
+            assertEquals("India", city.getCountryName(), "Incorrect country name");
+            assertEquals("Maharashtra", city.getDistrict(), "Incorrect district");
+            assertEquals(4000000L, city.getPopulation(), "Incorrect population for Mumbai");
         }
 
         // Report 8 - Cities in a continent
@@ -539,8 +541,8 @@ public class ValidationTest
         void populationByContinentCalculatesTotalsAndPercentages()
         {
             List<Population> rows = queryApp.populationByContinent();
-            assertNotNull(rows);
-            assertEquals(2, rows.size());
+            assertNotNull(rows, "Continent population list is null");
+            assertEquals(2, rows.size(), "Expected two continents");
             assertPopulation(rows.get(0), "Asia", 1036382000L, 7600000L);
             assertPopulation(rows.get(1), "Europe", 59225700L, 3200000L);
         }
@@ -551,8 +553,8 @@ public class ValidationTest
         void populationByRegionCalculatesTotalsAndPercentages()
         {
             List<Population> rows = queryApp.populationByRegion();
-            assertNotNull(rows);
-            assertEquals(2, rows.size());
+            assertNotNull(rows, "Region population list is null");
+            assertEquals(2, rows.size(), "Expected two regions");
             assertPopulation(rows.get(0), "Southern and Central Asia", 1036382000L, 7600000L);
             assertPopulation(rows.get(1), "Western Europe", 59225700L, 3200000L);
         }
@@ -563,8 +565,8 @@ public class ValidationTest
         void populationByCountryCalculatesTotalsAndPercentages()
         {
             List<Population> rows = queryApp.populationByCountry();
-            assertNotNull(rows);
-            assertEquals(3, rows.size());
+            assertNotNull(rows, "Country population list is null");
+            assertEquals(3, rows.size(), "Expected three countries");
             assertPopulation(rows.get(0), "Afghanistan", 22720000L, 2000000L);
             assertPopulation(rows.get(1), "France", 59225700L, 3200000L);
             assertPopulation(rows.get(2), "India", 1013662000L, 5600000L);
@@ -575,7 +577,7 @@ public class ValidationTest
         @Test
         void worldPopulationReturnsTotal()
         {
-            assertEquals(1095607700L, queryApp.worldPopulation());
+            assertEquals(1095607700L, queryApp.worldPopulation(), "Incorrect world population");
         }
 
         // Report 27 - Continent population
@@ -583,13 +585,13 @@ public class ValidationTest
         @Test
         void continentPopulationReturnsTotal()
         {
-            assertEquals(1036382000L, queryApp.continentPopulation("Asia"));
+            assertEquals(1036382000L, queryApp.continentPopulation("Asia"), "Incorrect population for Asia");
         }
 
         @Test
         void continentPopulationUnknownLocation()
         {
-            assertEquals(0L, queryApp.continentPopulation("Unknown"));
+            assertEquals(0L, queryApp.continentPopulation("Unknown"), "Unknown continent should have zero population");
         }
 
         // Report 28 - Region population
@@ -597,13 +599,13 @@ public class ValidationTest
         @Test
         void regionPopulationReturnsTotal()
         {
-            assertEquals(1036382000L, queryApp.regionPopulation("Southern and Central Asia"));
+            assertEquals(1036382000L, queryApp.regionPopulation("Southern and Central Asia"), "Incorrect regional population");
         }
 
         @Test
         void regionPopulationUnknownLocation()
         {
-            assertEquals(0L, queryApp.regionPopulation("Unknown"));
+            assertEquals(0L, queryApp.regionPopulation("Unknown"), "Unknown region should have zero population");
         }
 
         // Report 29 - Country population
@@ -611,13 +613,13 @@ public class ValidationTest
         @Test
         void countryPopulationReturnsTotal()
         {
-            assertEquals(1013662000L, queryApp.countryPopulation("India"));
+            assertEquals(1013662000L, queryApp.countryPopulation("India"), "Incorrect population for India");
         }
 
         @Test
         void countryPopulationUnknownLocation()
         {
-            assertEquals(0L, queryApp.countryPopulation("Unknown"));
+            assertEquals(0L, queryApp.countryPopulation("Unknown"), "Unknown country should have zero population");
         }
 
         // Report 30 - District population
@@ -625,13 +627,13 @@ public class ValidationTest
         @Test
         void districtPopulationReturnsTotal()
         {
-            assertEquals(1600000L, queryApp.districtPopulation("Delhi"));
+            assertEquals(1600000L, queryApp.districtPopulation("Delhi"), "Incorrect population for Delhi");
         }
 
         @Test
         void districtPopulationUnknownLocation()
         {
-            assertEquals(0L, queryApp.districtPopulation("Unknown"));
+            assertEquals(0L, queryApp.districtPopulation("Unknown"), "Unknown district should have zero population");
         }
 
         // Report 31 - City population
@@ -639,56 +641,56 @@ public class ValidationTest
         @Test
         void cityPopulationUniqueName()
         {
-            assertEquals(Long.valueOf(3000000L), queryApp.cityPopulation("Paris"));
+            assertEquals(Long.valueOf(3000000L), queryApp.cityPopulation("Paris"), "Incorrect population for Paris");
         }
 
         @Test
         void cityPopulationAmbiguousName()
         {
             // A name alone is not enough to identify either of these cities.
-            assertNull(queryApp.cityPopulation("Shared City"));
+            assertNull(queryApp.cityPopulation("Shared City"), "Ambiguous city name should return null");
         }
 
         @Test
         void cityPopulationCountryAndDistrict()
         {
-            assertEquals(Long.valueOf(100000L), queryApp.cityPopulation("Shared City", "IND", "Delhi"));
+            assertEquals(Long.valueOf(100000L), queryApp.cityPopulation("Shared City", "IND", "Delhi"), "Incorrect population for Shared City in Delhi");
         }
 
         @Test
         void cityPopulationCountryOnly()
         {
-            assertEquals(Long.valueOf(200000L), queryApp.cityPopulation("Shared City", "FRA", null));
+            assertEquals(Long.valueOf(200000L), queryApp.cityPopulation("Shared City", "FRA", null), "Incorrect population for Shared City in France");
         }
 
         @Test
         void cityPopulationDistrictOnly()
         {
-            assertEquals(Long.valueOf(100000L), queryApp.cityPopulation("Shared City", null, "Delhi"));
+            assertEquals(Long.valueOf(100000L), queryApp.cityPopulation("Shared City", null, "Delhi"), "Incorrect population for Shared City in Delhi");
         }
 
         @Test
         void cityPopulationUnknownName()
         {
-            assertNull(queryApp.cityPopulation("Unknown"));
+            assertNull(queryApp.cityPopulation("Unknown"), "Unknown city should return null");
         }
 
         @Test
         void cityPopulationWrongDistrict()
         {
-            assertNull(queryApp.cityPopulation("Paris", "FRA", "Delhi"));
+            assertNull(queryApp.cityPopulation("Paris", "FRA", "Delhi"), "Wrong district should return null");
         }
 
         @Test
         void cityPopulationById()
         {
-            assertEquals(Long.valueOf(200000L), queryApp.cityPopulation(7L));
+            assertEquals(Long.valueOf(200000L), queryApp.cityPopulation(7L), "Incorrect population for city ID 7");
         }
 
         @Test
         void cityPopulationUnknownId()
         {
-            assertNull(queryApp.cityPopulation(999L));
+            assertNull(queryApp.cityPopulation(999L), "Unknown city ID should return null");
         }
 
         // Report 32 - Language speakers
@@ -697,16 +699,16 @@ public class ValidationTest
         void languageSpeakersAggregatesOrdersAndFilters()
         {
             List<Language> rows = queryApp.languageSpeakers();
-            assertNotNull(rows);
-            assertEquals(5, rows.size());
+            assertNotNull(rows, "Language list is null");
+            assertEquals(5, rows.size(), "Expected five languages");
             String[] names = {"Hindi", "English", "Chinese", "Spanish", "Arabic"};
             long[] speakers = {506831000L, 107288770L, 20273240L, 2961285L, 1136000L};
             for (int i = 0; i < names.length; i++)
             {
-                assertEquals(names[i], rows.get(i).getLanguage());
-                assertEquals(speakers[i], rows.get(i).getSpeakers());
+                assertEquals(names[i], rows.get(i).getLanguage(), "Incorrect language or order");
+                assertEquals(speakers[i], rows.get(i).getSpeakers(), "Incorrect speaker count");
                 assertEquals(100.0 * speakers[i] / 1095607700L,
-                        rows.get(i).getWorldPercentage(), 0.01);
+                        rows.get(i).getWorldPercentage(), 0.01, "Incorrect world population percentage");
             }
         }
     }

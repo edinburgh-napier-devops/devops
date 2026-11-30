@@ -82,6 +82,8 @@ jobs:
         env:
           DB_HOST: localhost
           DB_PORT: "33061"
+      - name: Run population reports in Docker
+        run: docker compose run --build --rm population
       - name: Deploy Release
         uses: marvinpinto/action-automatic-releases@latest
         with:
