@@ -17,6 +17,14 @@ jobs:
           distribution: 'adopt'
       - name: Unit Tests
         run: mvn -pl population -Dtest=com.napier.devops.PrintReportTest,com.napier.devops.ValidationTest test
+      - name: CodeCov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: population/target/site/jacoco/jacoco.xml
+          flags: unit
+          fail_ci_if_error: true
+          verbose: true
 
   IntegrationTests:
     name: Integration Tests
@@ -41,8 +49,10 @@ jobs:
       - name: CodeCov
         uses: codecov/codecov-action@v4
         with:
-          directory: population/target/site/jacoco
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: population/target/site/jacoco/jacoco.xml
           flags: integration
+          fail_ci_if_error: true
           verbose: true
       - name: Stop database
         if: always()
