@@ -3,9 +3,15 @@ package com.napier.devops;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DBConnection
 {
+    private static final Logger LOGGER =
+            Logger.getLogger(DBConnection.class.getName());
+
+    // Use environment variables to support local and Docker connections.
     public Connection connect()
     {
         String host = System.getenv().getOrDefault("DB_HOST", "world-db");
@@ -21,14 +27,15 @@ public class DBConnection
         }
         catch (ClassNotFoundException e)
         {
-            System.out.println("Could not load SQL driver");
+            LOGGER.log(Level.SEVERE, "Could not load SQL driver", e);
             System.exit(-1);
         }
 
+        // Allow time for the database to start.
         int retries = 10;
         for (int i = 0; i < retries; ++i)
         {
-            System.out.println("Connecting to database...");
+            LOGGER.info("Connecting to database...");
             try
             {
                 Thread.sleep(delay);
@@ -39,17 +46,23 @@ public class DBConnection
             }
             catch (SQLException sqle)
             {
-                System.out.println("Failed to connect to database attempt " + i);
-                System.out.println(sqle.getMessage());
+                if (LOGGER.isLoggable(Level.WARNING))
+                {
+                    LOGGER.log(Level.WARNING,
+                            "Failed to connect to database attempt " + (i + 1), sqle);
+                }
             }
             catch (InterruptedException ie)
             {
-                System.out.println("Thread interrupted? Should not happen.");
+                LOGGER.log(Level.WARNING, "Database connection interrupted", ie);
+                Thread.currentThread().interrupt();
+                return null;
             }
         }
         return null;
     }
 
+    // Only close the connection if one was established.
     public void disconnect(Connection con)
     {
         if (con != null)
@@ -60,7 +73,7 @@ public class DBConnection
             }
             catch (Exception e)
             {
-                System.out.println("Error closing connection to database");
+                LOGGER.log(Level.WARNING, "Error closing connection to database", e);
             }
         }
     }

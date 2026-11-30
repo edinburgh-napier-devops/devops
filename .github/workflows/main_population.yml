@@ -17,6 +17,14 @@ jobs:
           distribution: 'adopt'
       - name: Unit Tests
         run: mvn -pl population -Dtest=com.napier.devops.PrintReportTest,com.napier.devops.ValidationTest test
+      - name: CodeCov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: population/target/site/jacoco/jacoco.xml
+          flags: unit
+          fail_ci_if_error: true
+          verbose: true
 
   IntegrationTests:
     name: Integration Tests
@@ -41,8 +49,10 @@ jobs:
       - name: CodeCov
         uses: codecov/codecov-action@v4
         with:
-          directory: population/target/site/jacoco
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: population/target/site/jacoco/jacoco.xml
           flags: integration
+          fail_ci_if_error: true
           verbose: true
       - name: Stop database
         if: always()
@@ -68,10 +78,12 @@ jobs:
       - name: Start world database
         run: docker compose up --build -d world
       - name: Run population reports
-        run: java -jar population/target/*-jar-with-dependencies.jar
+        run: java -jar population/target/population.jar
         env:
           DB_HOST: localhost
           DB_PORT: "33061"
+      - name: Run population reports in Docker
+        run: docker compose run --build --rm population
       - name: Deploy Release
         uses: marvinpinto/action-automatic-releases@latest
         with:
@@ -79,7 +91,7 @@ jobs:
           prerelease: false
           automatic_release_tag: "latest"
           files: |
-            population/target/*-jar-with-dependencies.jar
+            population/target/population.jar
       - name: Stop database
         if: always()
         run: docker compose down

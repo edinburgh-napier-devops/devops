@@ -5,6 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Population reports. Each report method has a comment where its SQL should go.
@@ -17,6 +20,7 @@ import java.util.ArrayList;
  * 7. Move complete ticket in Zube to done.
  */
 public class App {
+    private static final Logger LOGGER = Logger.getLogger(App.class.getName());
     private Connection con;
 
     public App() {
@@ -26,141 +30,143 @@ public class App {
         this.con = con;
     }
 
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public static void main(String[] args) {
         DBConnection dbConnection = new DBConnection();
         App app = new App();
         app.con = dbConnection.connect();
 
         if (app.con != null) {
-            System.out.println("Successfully connected");
+            LOGGER.info("Successfully connected");
             try {
                 // Change this block to test a report. Call the report method, then its print method.
                 // Report 1: all countries in the world.
                 System.out.println("Report 1: all countries in the world");
-                ArrayList<Country> countries = app.allCountriesInWorld();
+                List<Country> countries = app.allCountriesInWorld();
                 app.printCountryReport(countries);
 
                 // Report 2: countries in a continent. Change "Europe" to the continent to test.
                 System.out.println("\n \n Report 2: countries in a continent");
-                ArrayList<Country> continentCountries = app.countriesInContinent("Europe");
+                List<Country> continentCountries = app.countriesInContinent("Europe");
                 app.printCountryReport(continentCountries);
 
                 // Report 3: countries in a region.
                 System.out.println("\n \n Report 3: countries in a region");
-                ArrayList<Country> regionCountries = app.countriesInRegion("Southern and Central Asia");
+                List<Country> regionCountries = app.countriesInRegion("Southern and Central Asia");
                 app.printCountryReport(regionCountries);
 
                 // Report 4: top N countries in the world. Change 10 to the N to test.
                 System.out.println("\n \n Report 4: top N countries in the world");
-                ArrayList<Country> topCountries = app.topCountriesInWorld(10);
+                List<Country> topCountries = app.topCountriesInWorld(10);
                 app.printCountryReport(topCountries);
 
                 // Report 5: top N countries in the continent.
                 // Change "Asia" to the continent and 10 to the N to test.
                 System.out.println("\n \n Report 5: top N countries in the continent.");
-                ArrayList<Country> topCountriesInContinent = app.topCountriesInContinent("Asia", 10);
+                List<Country> topCountriesInContinent = app.topCountriesInContinent("Asia", 10);
                 app.printCountryReport(topCountriesInContinent);
 
                 // Report 6: top N countries in a region.
                 // Change "Southern and Central Asia" to the region and 10 to the N to test.
                 System.out.println("\n \n Report 6: top N countries in a region.");
-                ArrayList<Country> topCountriesInRegion =
+                List<Country> topCountriesInRegion =
                         app.topCountriesInRegion("Southern and Central Asia", 10);
                 app.printCountryReport(topCountriesInRegion);
 
                 // Report 7: all cities in the world organised by largest population to smallest.
                 System.out.println("\n \n Report 7: All the cities in the world organised by largest population to smallest.");
-                ArrayList<City> allCities = app.allCitiesInWorld();
+                List<City> allCities = app.allCitiesInWorld();
                 app.printCityReport(allCities);
 
                 // Report 8: cities in a continent. Change "Europe" to the continent to test.
                 System.out.println("\n \n Report 8: cities in a continent");
-                ArrayList<City> continentCities = app.citiesInContinent("Europe");
+                List<City> continentCities = app.citiesInContinent("Europe");
                 app.printCityReport(continentCities);
 
                 // Report 9: cities in a region. Change the region name to test.
                 System.out.println("\n \n Report 9: cities in a region");
-                ArrayList<City> regionCities = app.citiesInRegion("British Islands");
+                List<City> regionCities = app.citiesInRegion("British Islands");
                 app.printCityReport(regionCities);
 
                 // Report 10: cities in a country. Change the country name to test.
                 System.out.println("\n \n Report 10: cities in a country");
-                ArrayList<City> countryCities = app.citiesInCountry("United Kingdom");
+                List<City> countryCities = app.citiesInCountry("United Kingdom");
                 app.printCityReport(countryCities);
 
                 // Report 11: cities in a district. Change the district name to test.
                 System.out.println("\n \n Report 11: cities in a district");
-                ArrayList<City> districtCities = app.citiesInDistrict("England");
+                List<City> districtCities = app.citiesInDistrict("England");
                 app.printCityReport(districtCities);
 
                 //Report 12: Top N cities in the world.
                 System.out.println("\n \nReport 12: top N cities in the world");
-                ArrayList<City> topCities = app.topCitiesInWorld(10);
+                List<City> topCities = app.topCitiesInWorld(10);
                 app.printCityReport(topCities);
 
                 // Report 13: top N cities in a continent. Change the continent and N to test.
                 System.out.println("\n \n Report 13: top N cities in a continent");
-                ArrayList<City> topContinentCities = app.topCitiesInContinent("Asia", 10);
+                List<City> topContinentCities = app.topCitiesInContinent("Asia", 10);
                 app.printCityReport(topContinentCities);
 
                 // Report 14: top N cities in a region. Change the region and N to test.
                 System.out.println("\n \n Report 14: top N cities in a region");
-                ArrayList<City> topRegionCities = app.topCitiesInRegion("British Islands", 10);
+                List<City> topRegionCities = app.topCitiesInRegion("British Islands", 10);
                 app.printCityReport(topRegionCities);
 
                 // Report 15: top N cities in a country. Change the country and N to test.
                 System.out.println("\n \n Report 15: top N cities in a country");
-                ArrayList<City> topCountryCities = app.topCitiesInCountry("United Kingdom", 10);
+                List<City> topCountryCities = app.topCitiesInCountry("United Kingdom", 10);
                 app.printCityReport(topCountryCities);
 
                 // Report 16: top N cities in a district. Change the district and N to test.
                 System.out.println("\n \n Report 16: top N cities in a district");
-                ArrayList<City> topDistrictCities = app.topCitiesInDistrict("England", 10);
+                List<City> topDistrictCities = app.topCitiesInDistrict("England", 10);
                 app.printCityReport(topDistrictCities);
 
                 // Report 17: all capital cities in the world.
                 System.out.println("\n \n Report 17: all capital cities in the world");
-                ArrayList<City> capitals = app.allCapitalsInWorld();
+                List<City> capitals = app.allCapitalsInWorld();
                 app.printCapitalReport(capitals);
 
                 // Report 18: capital cities in a continent. Change the continent to test.
                 System.out.println("\n \n Report 18: capital cities in a continent");
-                ArrayList<City> continentCapitals = app.capitalsInContinent("Europe");
+                List<City> continentCapitals = app.capitalsInContinent("Europe");
                 app.printCapitalReport(continentCapitals);
 
                 // Report 19: capital cities in a region. Change the region to test.
                 System.out.println("\n \n Report 19: capital cities in a region");
-                ArrayList<City> regionCapitals = app.capitalsInRegion("British Islands");
+                List<City> regionCapitals = app.capitalsInRegion("British Islands");
                 app.printCapitalReport(regionCapitals);
 
                 // Report 20: top N capital cities in the world. Change 10 to the N to test.
                 System.out.println("\n \n Report 20: top N capital cities in the world");
-                ArrayList<City> topCapitals = app.topCapitalsInWorld(10);
+                List<City> topCapitals = app.topCapitalsInWorld(10);
                 app.printCapitalReport(topCapitals);
 
                 // Report 21: top N capital cities in a continent. Change the continent and N to test.
                 System.out.println("\n \n Report 21: top N capital cities in a continent");
-                ArrayList<City> topContinentCapitals = app.topCapitalsInContinent("Asia", 10);
+                List<City> topContinentCapitals = app.topCapitalsInContinent("Asia", 10);
                 app.printCapitalReport(topContinentCapitals);
 
                 // Report 22: top N capital cities in a region. Change the region and N to test.
                 System.out.println("\n \n Report 22: top N capital cities in a region");
-                ArrayList<City> topRegionCapitals = app.topCapitalsInRegion("British Islands", 10);
+                List<City> topRegionCapitals = app.topCapitalsInRegion("British Islands", 10);
                 app.printCapitalReport(topRegionCapitals);
 
                 // Report 23: population in cities and not in cities, for each continent.
                 System.out.println("\n \n Report 23: population by continent");
-                ArrayList<Population> continentPopulations = app.populationByContinent();
+                List<Population> continentPopulations = app.populationByContinent();
                 app.printPopulationReport(continentPopulations);
 
                 // Report 24: population in cities and not in cities, for each region.
                 System.out.println("\n \n Report 24: population by region");
-                ArrayList<Population> regionPopulations = app.populationByRegion();
+                List<Population> regionPopulations = app.populationByRegion();
                 app.printPopulationReport(regionPopulations);
 
                 // Report 25: Population by country.
                 System.out.println("\n\nReport 25: Population by country");
-                ArrayList<Population> populations = app.populationByCountry();
+                List<Population> populations = app.populationByCountry();
                 app.printPopulationReport(populations);
 
                 // Report 26: Population by the world
@@ -230,18 +236,20 @@ public class App {
 
                 // Report 32: speakers of Chinese, English, Hindi, Spanish and Arabic.
                 System.out.println("\n\nReport 32: language speakers");
-                ArrayList<Language> languages = app.languageSpeakers();
+                List<Language> languages = app.languageSpeakers();
                 app.printLanguageReport(languages);
 
             } catch (Exception e) {
-                System.out.println(e.getMessage());
+                LOGGER.log(Level.WARNING, "Could not run reports", e);
             } finally {
                 dbConnection.disconnect(app.con);
             }
         }
     }
 
-    public void printCountryReport(ArrayList<Country> countries) {
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
+    public void printCountryReport(List<Country> countries) {
         if (countries == null) {
             System.out.println("No country report produced");
             return;
@@ -260,7 +268,9 @@ public class App {
         }
     }
 
-    public void printCityReport(ArrayList<City> cities) {
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
+    public void printCityReport(List<City> cities) {
         if (cities == null) {
             System.out.println("No city report produced");
             return;
@@ -277,7 +287,9 @@ public class App {
         }
     }
 
-    public void printCapitalReport(ArrayList<City> capitals) {
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
+    public void printCapitalReport(List<City> capitals) {
         if (capitals == null) {
             System.out.println("No capital city report produced");
             return;
@@ -293,7 +305,9 @@ public class App {
         }
     }
 
-    public void printPopulationReport(ArrayList<Population> populations) {
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
+    public void printPopulationReport(List<Population> populations) {
         if (populations == null) {
             System.out.println("No population report produced");
             return;
@@ -323,7 +337,9 @@ public class App {
         }
     }
 
-    public void printLanguageReport(ArrayList<Language> languages) {
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
+    public void printLanguageReport(List<Language> languages) {
         if (languages == null) {
             System.out.println("No language report produced");
             return;
@@ -340,8 +356,8 @@ public class App {
     }
 
     // 1. All countries in the world, largest population to smallest.
-    public ArrayList<Country> allCountriesInWorld() {
-        ArrayList<Country> countries = new ArrayList<>();
+    public List<Country> allCountriesInWorld() {
+        List<Country> countries = new ArrayList<>();
         try {
             Statement stmt = con.createStatement();
             String sql =
@@ -361,15 +377,15 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: allCountriesInWorld", e);
             return null;
         }
         return countries;
     }
 
     // 2. All countries in a continent largest population to smallest.
-    public ArrayList<Country> countriesInContinent(String continent) {
-        ArrayList<Country> countries = new ArrayList<>();
+    public List<Country> countriesInContinent(String continent) {
+        List<Country> countries = new ArrayList<>();
         try {
             String sql =
                     "SELECT country.Code, country.Name, country.Continent, country.Region, "
@@ -391,7 +407,7 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: countriesInContinent", e);
             return null;
         }
         return countries;
@@ -400,8 +416,8 @@ public class App {
     // 3. All countries in a region, largest population to smallest.
     // SQL: same country columns, where region = region, order by population desc.
     // return null if error, else return ArrayList of countries.
-    public ArrayList<Country> countriesInRegion(String region) {
-        ArrayList<Country> countries = new ArrayList<>();
+    public List<Country> countriesInRegion(String region) {
+        List<Country> countries = new ArrayList<>();
         try {
             // retrive data from Region, population in descending order
             String sql =
@@ -424,15 +440,15 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: countriesInRegion", e);
             return null;
         }
         return countries;
     }
 
     // 4. Top N countries in the world.
-    public ArrayList<Country> topCountriesInWorld(int n) {
-        ArrayList<Country> countries = new ArrayList<>();
+    public List<Country> topCountriesInWorld(int n) {
+        List<Country> countries = new ArrayList<>();
         try {
             String sql =
                     "SELECT country.Code, country.Name, country.Continent, country.Region, "
@@ -454,15 +470,15 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCountriesInWorld", e);
             return null;
         }
         return countries;
     }
 
     // 5. Top N countries in a continent.
-    public ArrayList<Country> topCountriesInContinent(String continent, int n) {
-        ArrayList<Country> countries = new ArrayList<>();
+    public List<Country> topCountriesInContinent(String continent, int n) {
+        List<Country> countries = new ArrayList<>();
         try {
             String sql =
                     "SELECT country.Code, country.Name, country.Continent, country.Region, "
@@ -486,14 +502,16 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCountriesInContinent", e);
             return null;
         }
         return countries;
     }
 
     // 6. Top N countries in a region.
-    public ArrayList<Country> topCountriesInRegion(String region, int n) {
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
+    public List<Country> topCountriesInRegion(String region, int n) {
         if (region == null || region.trim().isEmpty()) {
             System.out.println("A region must be provided");
             return null;
@@ -503,7 +521,7 @@ public class App {
             return null;
         }
 
-        ArrayList<Country> countries = new ArrayList<>();
+        List<Country> countries = new ArrayList<>();
         try {
             String sql =
                     "SELECT country.Code, country.Name, country.Continent, country.Region, "
@@ -531,16 +549,16 @@ public class App {
                 return null;
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCountriesInRegion", e);
             return null;
         }
         return countries;
     }
 
     // 7. All cities in the world, largest population to smallest.
-    public ArrayList<City> allCitiesInWorld()
+    public List<City> allCitiesInWorld()
     {
-        ArrayList<City> cities = new ArrayList<>();
+        List<City> cities = new ArrayList<>();
         try
         {
             Statement stmt = con.createStatement();
@@ -564,15 +582,15 @@ public class App {
         }
         catch (Exception e)
         {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: allCitiesInWorld", e);
             return null;
         }
         return cities;
     }
 
     // 8. All cities in a continent, largest population to smallest.
-    public ArrayList<City> citiesInContinent(String continent) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> citiesInContinent(String continent) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -594,15 +612,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInContinent", e);
             return null;
         }
         return cities;
     }
 
     // 9. All cities in a region, largest population to smallest.
-    public ArrayList<City> citiesInRegion(String region) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> citiesInRegion(String region) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -624,15 +642,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInRegion", e);
             return null;
         }
         return cities;
     }
 
     // 10. All cities in a country, largest population to smallest.
-    public ArrayList<City> citiesInCountry(String country) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> citiesInCountry(String country) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -654,15 +672,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInCountry", e);
             return null;
         }
         return cities;
     }
 
     // 11. All cities in a district, largest population to smallest.
-    public ArrayList<City> citiesInDistrict(String district) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> citiesInDistrict(String district) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -684,55 +702,45 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInDistrict", e);
             return null;
         }
         return cities;
     }
 
     // 12. Top N cities in the world.
-    public ArrayList<City> topCitiesInWorld(int n) {
-        if (n <= 0) {
-            System.out.println("N must be a positive whole number");
-            return null;
-        }
-
-        ArrayList<City> cities = new ArrayList<>();
-
-        String sql =
-                "SELECT city.ID, city.Name, city.CountryCode, " +
-                        "country.Name AS CountryName, city.District, city.Population " +
-                        "FROM city " +
-                        "JOIN country ON city.CountryCode = country.Code " +
-                        "ORDER BY city.Population DESC, city.Name ASC " +
-                        "LIMIT ?";
-
-        try (PreparedStatement stmt = con.prepareStatement(sql)) {
+    public List<City> topCitiesInWorld(int n) {
+        List<City> cities = new ArrayList<>();
+        try {
+            String sql =
+                    "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
+                            + "city.District, city.Population "
+                            + "FROM city "
+                            + "JOIN country ON city.CountryCode = country.Code "
+                            + "ORDER BY city.Population DESC "
+                            + "LIMIT ?";
+            PreparedStatement stmt = con.prepareStatement(sql);
             stmt.setInt(1, n);
-
-            try (ResultSet rset = stmt.executeQuery()) {
-                while (rset.next()) {
-                    cities.add(new City(
-                            rset.getLong("ID"),
-                            rset.getString("Name"),
-                            rset.getString("CountryCode"),
-                            rset.getString("CountryName"),
-                            rset.getString("District"),
-                            rset.getLong("Population")
-                    ));
-                }
+            ResultSet rset = stmt.executeQuery();
+            while (rset.next()) {
+                cities.add(new City(
+                        rset.getLong("ID"),
+                        rset.getString("Name"),
+                        rset.getString("CountryCode"),
+                        rset.getString("CountryName"),
+                        rset.getString("District"),
+                        rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInWorld", e);
             return null;
         }
-
         return cities;
     }
 
     // 13. Top N cities in a continent.
-    public ArrayList<City> topCitiesInContinent(String continent, int n) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> topCitiesInContinent(String continent, int n) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -756,15 +764,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInContinent", e);
             return null;
         }
         return cities;
     }
 
     // 14. Top N cities in a region.
-    public ArrayList<City> topCitiesInRegion(String region, int n) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> topCitiesInRegion(String region, int n) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -788,15 +796,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInRegion", e);
             return null;
         }
         return cities;
     }
 
     // 15. Top N cities in a country.
-    public ArrayList<City> topCitiesInCountry(String country, int n) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> topCitiesInCountry(String country, int n) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -820,15 +828,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInCountry", e);
             return null;
         }
         return cities;
     }
 
     // 16. Top N cities in a district.
-    public ArrayList<City> topCitiesInDistrict(String district, int n) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> topCitiesInDistrict(String district, int n) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -852,15 +860,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInDistrict", e);
             return null;
         }
         return cities;
     }
 
     // 17. All capital cities in the world, largest population to smallest.
-    public ArrayList<City> allCapitalsInWorld() {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> allCapitalsInWorld() {
+        List<City> cities = new ArrayList<>();
         try {
             Statement stmt = con.createStatement();
             String sql =
@@ -880,15 +888,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: allCapitalsInWorld", e);
             return null;
         }
         return cities;
     }
 
     // 18. All capital cities in a continent, largest population to smallest.
-    public ArrayList<City> capitalsInContinent(String continent) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> capitalsInContinent(String continent) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -910,15 +918,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: capitalsInContinent", e);
             return null;
         }
         return cities;
     }
 
     // 19. All capital cities in a region, largest population to smallest.
-    public ArrayList<City> capitalsInRegion(String region) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> capitalsInRegion(String region) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -940,15 +948,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: capitalsInRegion", e);
             return null;
         }
         return cities;
     }
 
     // 20. Top N capital cities in the world.
-    public ArrayList<City> topCapitalsInWorld(int n) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> topCapitalsInWorld(int n) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -970,15 +978,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCapitalsInWorld", e);
             return null;
         }
         return cities;
     }
 
     // 21. Top N capital cities in a continent.
-    public ArrayList<City> topCapitalsInContinent(String continent, int n) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> topCapitalsInContinent(String continent, int n) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -1002,15 +1010,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCapitalsInContinent", e);
             return null;
         }
         return cities;
     }
 
     // 22. Top N capital cities in a region.
-    public ArrayList<City> topCapitalsInRegion(String region, int n) {
-        ArrayList<City> cities = new ArrayList<>();
+    public List<City> topCapitalsInRegion(String region, int n) {
+        List<City> cities = new ArrayList<>();
         try {
             String sql =
                     "SELECT city.ID, city.Name, city.CountryCode, country.Name AS CountryName, "
@@ -1034,15 +1042,15 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCapitalsInRegion", e);
             return null;
         }
         return cities;
     }
 
     // 23. Population in cities and not in cities, for each continent.
-    public ArrayList<Population> populationByContinent() {
-        ArrayList<Population> populations = new ArrayList<>();
+    public List<Population> populationByContinent() {
+        List<Population> populations = new ArrayList<>();
         String sql =
                 "SELECT country.Continent AS Name, "
                         + "SUM(country.Population) AS TotalPopulation, "
@@ -1072,15 +1080,15 @@ public class App {
                         rset.getDouble("NonCityPercentage")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: populationByContinent", e);
             return null;
         }
         return populations;
     }
 
     // 24. Population in cities and not in cities, for each region.
-    public ArrayList<Population> populationByRegion() {
-        ArrayList<Population> populations = new ArrayList<>();
+    public List<Population> populationByRegion() {
+        List<Population> populations = new ArrayList<>();
         String sql =
                 "SELECT country.Region AS Name, "
                         + "SUM(country.Population) AS TotalPopulation, "
@@ -1110,15 +1118,15 @@ public class App {
                         rset.getDouble("NonCityPercentage")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: populationByRegion", e);
             return null;
         }
         return populations;
     }
 
     // 25. Population in cities and not in cities, for each country.
-    public ArrayList<Population> populationByCountry() {
-        ArrayList<Population> populations = new ArrayList<>();
+    public List<Population> populationByCountry() {
+        List<Population> populations = new ArrayList<>();
 
         String sql =
                 "SELECT country.Name AS CountryName, " +
@@ -1155,7 +1163,7 @@ public class App {
                 populations.add(population);
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: populationByCountry", e);
             return null;
         }
 
@@ -1163,6 +1171,8 @@ public class App {
     }
 
     // 26. Population of the world.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public long worldPopulation() {
         String sql = "SELECT SUM(Population) AS WorldPopulation FROM country";
 
@@ -1179,7 +1189,7 @@ public class App {
             System.out.println("No world population data is available");
             return 0;
         } catch (Exception e) {
-            System.out.println("Unable to retrieve world population: " + e.getMessage());
+            LOGGER.log(Level.WARNING, "Unable to retrieve world population", e);
             return 0;
         }
     }
@@ -1196,12 +1206,14 @@ public class App {
                 }
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: continentPopulation", e);
         }
         return 0;
     }
 
     // 28. Population of a region.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public long regionPopulation(String region) {
         if (region == null || region.trim().isEmpty()) {
             System.out.println("A region must be provided");
@@ -1228,13 +1240,14 @@ public class App {
                 return 0;
             }
         } catch (Exception e) {
-            System.out.println("Could not retrieve region population: "
-                    + e.getMessage());
+            LOGGER.log(Level.WARNING, "Could not retrieve region population", e);
             return 0;
         }
     }
 
     // 29. Population of a country.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public long countryPopulation(String country)
     {
         if (country == null || country.trim().isEmpty())
@@ -1268,8 +1281,7 @@ public class App {
         }
         catch (Exception e)
         {
-            System.out.println("Could not retrieve country population: "
-                    + e.getMessage());
+            LOGGER.log(Level.WARNING, "Could not retrieve country population", e);
             return 0;
         }
     }
@@ -1295,7 +1307,7 @@ public class App {
             rset.close();
             stmt.close();
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: districtPopulation", e);
         }
 
         return population;
@@ -1309,6 +1321,8 @@ public class App {
 
     // A name may occur in several countries or districts. Only return a
     // population when the supplied details identify exactly one city.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public Long cityPopulation(String city, String countryCode, String district) {
         StringBuilder sql = new StringBuilder(
                 "SELECT ID, Name, CountryCode, District, Population FROM city WHERE Name = ?");
@@ -1319,7 +1333,7 @@ public class App {
             sql.append(" AND District = ?");
         }
 
-        ArrayList<City> matches = new ArrayList<>();
+        List<City> matches = new ArrayList<>();
         try (PreparedStatement stmt = con.prepareStatement(sql.toString())) {
             int parameter = 1;
             stmt.setString(parameter++, city);
@@ -1341,7 +1355,7 @@ public class App {
                 }
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: cityPopulation", e);
             return null;
         }
 
@@ -1363,6 +1377,8 @@ public class App {
     }
 
     // The city table's primary key resolves any remaining name ambiguity.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public Long cityPopulation(long cityId) {
         String sql = "SELECT Population FROM city WHERE ID = ?";
         try (PreparedStatement stmt = con.prepareStatement(sql)) {
@@ -1373,7 +1389,7 @@ public class App {
                 }
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: cityPopulation", e);
             return null;
         }
         System.out.println("No city found for ID: " + cityId);
@@ -1381,8 +1397,8 @@ public class App {
     }
 
     // 32. Speakers of Chinese, English, Hindi, Spanish and Arabic, with world percentage.
-    public ArrayList<Language> languageSpeakers() {
-        ArrayList<Language> languages = new ArrayList<>();
+    public List<Language> languageSpeakers() {
+        List<Language> languages = new ArrayList<>();
         String sql =
                 "SELECT countrylanguage.Language, "
                         + "ROUND(SUM(country.Population * countrylanguage.Percentage / 100)) AS Speakers, "
@@ -1402,7 +1418,7 @@ public class App {
                         rset.getDouble("WorldPercentage")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: languageSpeakers", e);
             return null;
         }
         return languages;
