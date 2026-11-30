@@ -15,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * Integration tests for the population reports.
  * Requires the MySQL world database to be running.
  */
-public class AppIntegrationTest
+// Each report needs several checks to verify the results.
+@SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
+class AppIntegrationTest
 {
     static App app;
     static DBConnection db;
@@ -50,9 +52,9 @@ public class AppIntegrationTest
     @Test
     void testDatabaseConnection() throws Exception
     {
-        assertNotNull(con);
-        assertFalse(con.isClosed());
-        assertTrue(con.isValid(5));
+        assertNotNull(con, "Database connection is null");
+        assertFalse(con.isClosed(), "Database connection is closed");
+        assertTrue(con.isValid(5), "Database connection is invalid");
     }
 
     // Country reports
@@ -63,12 +65,14 @@ public class AppIntegrationTest
     {
         List<Country> countries = app.allCountriesInWorld();
 
-        assertNotNull(countries);
-        assertEquals(239, countries.size());
+        assertNotNull(countries, "Country list is null");
+        assertEquals(239, countries.size(), "Expected 239 countries");
 
         // China has the largest population in the world database.
-        assertEquals("China", countries.get(0).getName());
-        assertEquals(1277558000L, countries.get(0).getPopulation());
+        assertEquals("China", countries.get(0).getName(),
+                "China should be first");
+        assertEquals(1277558000L, countries.get(0).getPopulation(),
+                "Incorrect population for China");
 
         assertCountriesDescending(countries);
     }
@@ -79,11 +83,12 @@ public class AppIntegrationTest
     {
         List<Country> countries = app.countriesInContinent("Europe");
 
-        assertNotNull(countries);
-        assertFalse(countries.isEmpty());
+        assertNotNull(countries, "Country list is null");
+        assertFalse(countries.isEmpty(), "No European countries returned");
 
         assertTrue(countries.stream().allMatch(
-                country -> "Europe".equals(country.getContinent())));
+                        country -> "Europe".equals(country.getContinent())),
+                "All countries should be in Europe");
 
         assertCountriesDescending(countries);
     }
@@ -95,10 +100,12 @@ public class AppIntegrationTest
         List<Country> countries =
                 app.countriesInRegion("British Islands");
 
-        assertNotNull(countries);
-        assertEquals(2, countries.size());
-        assertEquals("United Kingdom", countries.get(0).getName());
-        assertEquals("Ireland", countries.get(1).getName());
+        assertNotNull(countries, "Country list is null");
+        assertEquals(2, countries.size(), "Expected two countries");
+        assertEquals("United Kingdom", countries.get(0).getName(),
+                "United Kingdom should be first");
+        assertEquals("Ireland", countries.get(1).getName(),
+                "Ireland should be second");
 
         assertCountriesDescending(countries);
     }
@@ -109,15 +116,16 @@ public class AppIntegrationTest
     {
         List<Country> countries = app.topCountriesInWorld(5);
 
-        assertNotNull(countries);
-        assertEquals(5, countries.size());
+        assertNotNull(countries, "Country list is null");
+        assertEquals(5, countries.size(), "Expected five countries");
 
         assertEquals(
                 List.of("China", "India", "United States",
                         "Indonesia", "Brazil"),
                 countries.stream()
                         .map(Country::getName)
-                        .collect(Collectors.toList()));
+                        .collect(Collectors.toList()),
+                "Incorrect top five countries");
 
         assertCountriesDescending(countries);
     }
@@ -129,12 +137,14 @@ public class AppIntegrationTest
         List<Country> countries =
                 app.topCountriesInContinent("Asia", 5);
 
-        assertNotNull(countries);
-        assertEquals(5, countries.size());
-        assertEquals("China", countries.get(0).getName());
+        assertNotNull(countries, "Country list is null");
+        assertEquals(5, countries.size(), "Expected five countries");
+        assertEquals("China", countries.get(0).getName(),
+                "China should be first");
 
         assertTrue(countries.stream().allMatch(
-                country -> "Asia".equals(country.getContinent())));
+                        country -> "Asia".equals(country.getContinent())),
+                "All countries should be in Asia");
 
         assertCountriesDescending(countries);
     }
@@ -146,10 +156,12 @@ public class AppIntegrationTest
         List<Country> countries =
                 app.topCountriesInRegion("British Islands", 1);
 
-        assertNotNull(countries);
-        assertEquals(1, countries.size());
-        assertEquals("United Kingdom", countries.get(0).getName());
-        assertEquals(59623400L, countries.get(0).getPopulation());
+        assertNotNull(countries, "Country list is null");
+        assertEquals(1, countries.size(), "Expected one country");
+        assertEquals("United Kingdom", countries.get(0).getName(),
+                "United Kingdom should be first");
+        assertEquals(59623400L, countries.get(0).getPopulation(),
+                "Incorrect UK population");
     }
 
     // City reports
@@ -160,9 +172,10 @@ public class AppIntegrationTest
     {
         List<City> cities = app.allCitiesInWorld();
 
-        assertNotNull(cities);
-        assertEquals(4079, cities.size());
-        assertEquals("Mumbai (Bombay)", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertEquals(4079, cities.size(), "Expected 4079 cities");
+        assertEquals("Mumbai (Bombay)", cities.get(0).getName(),
+                "Mumbai should be first");
 
         assertCitiesDescending(cities);
     }
@@ -173,8 +186,8 @@ public class AppIntegrationTest
     {
         List<City> cities = app.citiesInContinent("Europe");
 
-        assertNotNull(cities);
-        assertFalse(cities.isEmpty());
+        assertNotNull(cities, "City list is null");
+        assertFalse(cities.isEmpty(), "No European cities returned");
 
         // Get the country codes for Europe to check each city.
         Set<String> countryCodes =
@@ -183,7 +196,8 @@ public class AppIntegrationTest
                         .collect(Collectors.toSet());
 
         assertTrue(cities.stream().allMatch(
-                city -> countryCodes.contains(city.getCountryCode())));
+                        city -> countryCodes.contains(city.getCountryCode())),
+                "All cities should be in Europe");
 
         assertCitiesDescending(cities);
     }
@@ -194,14 +208,16 @@ public class AppIntegrationTest
     {
         List<City> cities = app.citiesInRegion("British Islands");
 
-        assertNotNull(cities);
-        assertFalse(cities.isEmpty());
-        assertEquals("London", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertFalse(cities.isEmpty(), "No cities returned");
+        assertEquals("London", cities.get(0).getName(),
+                "London should be first");
 
         // Cities should belong to either the UK or Ireland.
         assertTrue(cities.stream().allMatch(
-                city -> Set.of("GBR", "IRL")
-                        .contains(city.getCountryCode())));
+                        city -> Set.of("GBR", "IRL")
+                                .contains(city.getCountryCode())),
+                "Cities should be in the UK or Ireland");
 
         assertCitiesDescending(cities);
     }
@@ -212,15 +228,18 @@ public class AppIntegrationTest
     {
         List<City> cities = app.citiesInCountry("United Kingdom");
 
-        assertNotNull(cities);
-        assertFalse(cities.isEmpty());
+        assertNotNull(cities, "City list is null");
+        assertFalse(cities.isEmpty(), "No UK cities returned");
 
         // London should be the largest city in the UK.
-        assertEquals("London", cities.get(0).getName());
-        assertEquals(7285000L, cities.get(0).getPopulation());
+        assertEquals("London", cities.get(0).getName(),
+                "London should be first");
+        assertEquals(7285000L, cities.get(0).getPopulation(),
+                "Incorrect population for London");
 
         assertTrue(cities.stream().allMatch(
-                city -> "GBR".equals(city.getCountryCode())));
+                        city -> "GBR".equals(city.getCountryCode())),
+                "All cities should be in the UK");
 
         assertCitiesDescending(cities);
     }
@@ -231,12 +250,14 @@ public class AppIntegrationTest
     {
         List<City> cities = app.citiesInDistrict("England");
 
-        assertNotNull(cities);
-        assertFalse(cities.isEmpty());
-        assertEquals("London", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertFalse(cities.isEmpty(), "No cities in England returned");
+        assertEquals("London", cities.get(0).getName(),
+                "London should be first");
 
         assertTrue(cities.stream().allMatch(
-                city -> "England".equals(city.getDistrict())));
+                        city -> "England".equals(city.getDistrict())),
+                "All cities should be in England");
 
         assertCitiesDescending(cities);
     }
@@ -247,9 +268,10 @@ public class AppIntegrationTest
     {
         List<City> cities = app.topCitiesInWorld(5);
 
-        assertNotNull(cities);
-        assertEquals(5, cities.size());
-        assertEquals("Mumbai (Bombay)", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertEquals(5, cities.size(), "Expected five cities");
+        assertEquals("Mumbai (Bombay)", cities.get(0).getName(),
+                "Mumbai should be first");
 
         assertCitiesDescending(cities);
     }
@@ -260,9 +282,10 @@ public class AppIntegrationTest
     {
         List<City> cities = app.topCitiesInContinent("Asia", 5);
 
-        assertNotNull(cities);
-        assertEquals(5, cities.size());
-        assertEquals("Mumbai (Bombay)", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertEquals(5, cities.size(), "Expected five cities");
+        assertEquals("Mumbai (Bombay)", cities.get(0).getName(),
+                "Mumbai should be first");
 
         Set<String> countryCodes =
                 app.countriesInContinent("Asia").stream()
@@ -270,7 +293,8 @@ public class AppIntegrationTest
                         .collect(Collectors.toSet());
 
         assertTrue(cities.stream().allMatch(
-                city -> countryCodes.contains(city.getCountryCode())));
+                        city -> countryCodes.contains(city.getCountryCode())),
+                "All cities should be in Asia");
 
         assertCitiesDescending(cities);
     }
@@ -282,13 +306,15 @@ public class AppIntegrationTest
         List<City> cities =
                 app.topCitiesInRegion("British Islands", 5);
 
-        assertNotNull(cities);
-        assertEquals(5, cities.size());
-        assertEquals("London", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertEquals(5, cities.size(), "Expected five cities");
+        assertEquals("London", cities.get(0).getName(),
+                "London should be first");
 
         assertTrue(cities.stream().allMatch(
-                city -> Set.of("GBR", "IRL")
-                        .contains(city.getCountryCode())));
+                        city -> Set.of("GBR", "IRL")
+                                .contains(city.getCountryCode())),
+                "Cities should be in the UK or Ireland");
 
         assertCitiesDescending(cities);
     }
@@ -300,12 +326,14 @@ public class AppIntegrationTest
         List<City> cities =
                 app.topCitiesInCountry("United Kingdom", 5);
 
-        assertNotNull(cities);
-        assertEquals(5, cities.size());
-        assertEquals("London", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertEquals(5, cities.size(), "Expected five cities");
+        assertEquals("London", cities.get(0).getName(),
+                "London should be first");
 
         assertTrue(cities.stream().allMatch(
-                city -> "GBR".equals(city.getCountryCode())));
+                        city -> "GBR".equals(city.getCountryCode())),
+                "All cities should be in the UK");
 
         assertCitiesDescending(cities);
     }
@@ -316,12 +344,14 @@ public class AppIntegrationTest
     {
         List<City> cities = app.topCitiesInDistrict("England", 5);
 
-        assertNotNull(cities);
-        assertEquals(5, cities.size());
-        assertEquals("London", cities.get(0).getName());
+        assertNotNull(cities, "City list is null");
+        assertEquals(5, cities.size(), "Expected five cities");
+        assertEquals("London", cities.get(0).getName(),
+                "London should be first");
 
         assertTrue(cities.stream().allMatch(
-                city -> "England".equals(city.getDistrict())));
+                        city -> "England".equals(city.getDistrict())),
+                "All cities should be in England");
 
         assertCitiesDescending(cities);
     }
@@ -334,13 +364,14 @@ public class AppIntegrationTest
     {
         List<City> capitals = app.allCapitalsInWorld();
 
-        assertNotNull(capitals);
-        assertFalse(capitals.isEmpty());
+        assertNotNull(capitals, "Capital list is null");
+        assertFalse(capitals.isEmpty(), "No capitals returned");
 
         // London should be included as the capital of the UK.
         assertTrue(capitals.stream().anyMatch(
-                city -> "London".equals(city.getName())
-                        && "GBR".equals(city.getCountryCode())));
+                        city -> "London".equals(city.getName())
+                                && "GBR".equals(city.getCountryCode())),
+                "London is missing from the capital list");
 
         assertCitiesDescending(capitals);
     }
@@ -351,8 +382,8 @@ public class AppIntegrationTest
     {
         List<City> capitals = app.capitalsInContinent("Europe");
 
-        assertNotNull(capitals);
-        assertFalse(capitals.isEmpty());
+        assertNotNull(capitals, "Capital list is null");
+        assertFalse(capitals.isEmpty(), "No European capitals returned");
 
         Set<String> countryCodes =
                 app.countriesInContinent("Europe").stream()
@@ -360,7 +391,8 @@ public class AppIntegrationTest
                         .collect(Collectors.toSet());
 
         assertTrue(capitals.stream().allMatch(
-                city -> countryCodes.contains(city.getCountryCode())));
+                        city -> countryCodes.contains(city.getCountryCode())),
+                "All capitals should be in Europe");
 
         assertCitiesDescending(capitals);
     }
@@ -371,10 +403,12 @@ public class AppIntegrationTest
     {
         List<City> capitals = app.capitalsInRegion("British Islands");
 
-        assertNotNull(capitals);
-        assertEquals(2, capitals.size());
-        assertEquals("London", capitals.get(0).getName());
-        assertEquals("Dublin", capitals.get(1).getName());
+        assertNotNull(capitals, "Capital list is null");
+        assertEquals(2, capitals.size(), "Expected two capitals");
+        assertEquals("London", capitals.get(0).getName(),
+                "London should be first");
+        assertEquals("Dublin", capitals.get(1).getName(),
+                "Dublin should be second");
 
         assertCitiesDescending(capitals);
     }
@@ -385,15 +419,16 @@ public class AppIntegrationTest
     {
         List<City> capitals = app.topCapitalsInWorld(5);
 
-        assertNotNull(capitals);
-        assertEquals(5, capitals.size());
+        assertNotNull(capitals, "Capital list is null");
+        assertEquals(5, capitals.size(), "Expected five capitals");
 
         assertCitiesDescending(capitals);
 
         // The first result should match the full capital city report.
         assertEquals(
                 app.allCapitalsInWorld().get(0).getId(),
-                capitals.get(0).getId());
+                capitals.get(0).getId(),
+                "Largest capital does not match the full report");
     }
 
     // Report 21: Check the five largest capital cities in Europe.
@@ -403,8 +438,8 @@ public class AppIntegrationTest
         List<City> capitals =
                 app.topCapitalsInContinent("Europe", 5);
 
-        assertNotNull(capitals);
-        assertEquals(5, capitals.size());
+        assertNotNull(capitals, "Capital list is null");
+        assertEquals(5, capitals.size(), "Expected five capitals");
 
         Set<String> countryCodes =
                 app.countriesInContinent("Europe").stream()
@@ -412,7 +447,8 @@ public class AppIntegrationTest
                         .collect(Collectors.toSet());
 
         assertTrue(capitals.stream().allMatch(
-                city -> countryCodes.contains(city.getCountryCode())));
+                        city -> countryCodes.contains(city.getCountryCode())),
+                "All capitals should be in Europe");
 
         assertCitiesDescending(capitals);
     }
@@ -424,10 +460,12 @@ public class AppIntegrationTest
         List<City> capitals =
                 app.topCapitalsInRegion("British Islands", 1);
 
-        assertNotNull(capitals);
-        assertEquals(1, capitals.size());
-        assertEquals("London", capitals.get(0).getName());
-        assertEquals(7285000L, capitals.get(0).getPopulation());
+        assertNotNull(capitals, "Capital list is null");
+        assertEquals(1, capitals.size(), "Expected one capital");
+        assertEquals("London", capitals.get(0).getName(),
+                "London should be first");
+        assertEquals(7285000L, capitals.get(0).getPopulation(),
+                "Incorrect population for London");
     }
 
     // Population breakdown reports
@@ -438,14 +476,15 @@ public class AppIntegrationTest
     {
         List<Population> populations = app.populationByContinent();
 
-        assertNotNull(populations);
-        assertEquals(7, populations.size());
+        assertNotNull(populations, "Population list is null");
+        assertEquals(7, populations.size(), "Expected seven continents");
 
         // The combined population should equal the world population.
         assertEquals(6078749450L,
                 populations.stream()
                         .mapToLong(Population::getTotalPopulation)
-                        .sum());
+                        .sum(),
+                "Incorrect combined continent population");
 
         assertPopulationBreakdown(populations);
     }
@@ -456,13 +495,14 @@ public class AppIntegrationTest
     {
         List<Population> populations = app.populationByRegion();
 
-        assertNotNull(populations);
-        assertFalse(populations.isEmpty());
+        assertNotNull(populations, "Population list is null");
+        assertFalse(populations.isEmpty(), "No regions returned");
 
         assertEquals(6078749450L,
                 populations.stream()
                         .mapToLong(Population::getTotalPopulation)
-                        .sum());
+                        .sum(),
+                "Incorrect combined region population");
 
         assertPopulationBreakdown(populations);
     }
@@ -473,8 +513,8 @@ public class AppIntegrationTest
     {
         List<Population> populations = app.populationByCountry();
 
-        assertNotNull(populations);
-        assertEquals(239, populations.size());
+        assertNotNull(populations, "Population list is null");
+        assertEquals(239, populations.size(), "Expected 239 countries");
 
         // Find the UK and check its total population.
         Population uk = populations.stream()
@@ -483,12 +523,14 @@ public class AppIntegrationTest
                 .findFirst()
                 .orElseThrow();
 
-        assertEquals(59623400L, uk.getTotalPopulation());
+        assertEquals(59623400L, uk.getTotalPopulation(),
+                "Incorrect UK population");
 
         assertEquals(6078749450L,
                 populations.stream()
                         .mapToLong(Population::getTotalPopulation)
-                        .sum());
+                        .sum(),
+                "Incorrect combined country population");
 
         assertPopulationBreakdown(populations);
     }
@@ -499,7 +541,8 @@ public class AppIntegrationTest
     @Test
     void testWorldPopulation()
     {
-        assertEquals(6078749450L, app.worldPopulation());
+        assertEquals(6078749450L, app.worldPopulation(),
+                "Incorrect world population");
     }
 
     // Report 27: Check the total population of Europe.
@@ -511,8 +554,9 @@ public class AppIntegrationTest
                 .mapToLong(Country::getPopulation)
                 .sum();
 
-        assertTrue(expected > 0);
-        assertEquals(expected, app.continentPopulation("Europe"));
+        assertTrue(expected > 0, "European population should be positive");
+        assertEquals(expected, app.continentPopulation("Europe"),
+                "Incorrect European population");
     }
 
     // Report 28: Check the population of the British Islands.
@@ -523,8 +567,9 @@ public class AppIntegrationTest
                 .mapToLong(Country::getPopulation)
                 .sum();
 
-        assertTrue(expected > 0);
-        assertEquals(expected, app.regionPopulation("British Islands"));
+        assertTrue(expected > 0, "Region population should be positive");
+        assertEquals(expected, app.regionPopulation("British Islands"),
+                "Incorrect British Islands population");
     }
 
     // Report 29: Check the population of the United Kingdom.
@@ -532,7 +577,8 @@ public class AppIntegrationTest
     void testCountryPopulation()
     {
         assertEquals(59623400L,
-                app.countryPopulation("United Kingdom"));
+                app.countryPopulation("United Kingdom"),
+                "Incorrect UK population");
     }
 
     // Report 30: Check the combined population of cities in England.
@@ -543,8 +589,9 @@ public class AppIntegrationTest
                 .mapToLong(City::getPopulation)
                 .sum();
 
-        assertTrue(expected > 0);
-        assertEquals(expected, app.districtPopulation("England"));
+        assertTrue(expected > 0, "District population should be positive");
+        assertEquals(expected, app.districtPopulation("England"),
+                "Incorrect population for England");
     }
 
     // Report 31: Check the population of London.
@@ -553,7 +600,8 @@ public class AppIntegrationTest
     {
         // Include the country and district to identify the correct city.
         assertEquals(Long.valueOf(7285000L),
-                app.cityPopulation("London", "GBR", "England"));
+                app.cityPopulation("London", "GBR", "England"),
+                "Incorrect population for London");
     }
 
     // Language report
@@ -564,8 +612,8 @@ public class AppIntegrationTest
     {
         List<Language> languages = app.languageSpeakers();
 
-        assertNotNull(languages);
-        assertEquals(5, languages.size());
+        assertNotNull(languages, "Language list is null");
+        assertEquals(5, languages.size(), "Expected five languages");
 
         Set<String> expectedLanguages =
                 Set.of("Chinese", "English", "Hindi", "Spanish", "Arabic");
@@ -573,17 +621,21 @@ public class AppIntegrationTest
         assertEquals(expectedLanguages,
                 languages.stream()
                         .map(Language::getLanguage)
-                        .collect(Collectors.toSet()));
+                        .collect(Collectors.toSet()),
+                "Incorrect languages returned");
 
         // Chinese should have the largest number of speakers.
-        assertEquals("Chinese", languages.get(0).getLanguage());
-        assertEquals(1191843539L, languages.get(0).getSpeakers());
+        assertEquals("Chinese", languages.get(0).getLanguage(),
+                "Chinese should be first");
+        assertEquals(1191843539L, languages.get(0).getSpeakers(),
+                "Incorrect number of Chinese speakers");
 
         // Check the languages are ordered by number of speakers.
         for (int i = 1; i < languages.size(); i++)
         {
             assertTrue(languages.get(i - 1).getSpeakers()
-                    >= languages.get(i).getSpeakers());
+                            >= languages.get(i).getSpeakers(),
+                    "Languages are not ordered by number of speakers");
         }
 
         // Check each language's percentage of the world population.
@@ -593,7 +645,8 @@ public class AppIntegrationTest
                     language.getSpeakers() * 100.0 / 6078749450L;
 
             assertEquals(expectedPercentage,
-                    language.getWorldPercentage(), 0.01);
+                    language.getWorldPercentage(), 0.01,
+                    "Incorrect percentage for " + language.getLanguage());
         }
     }
 
@@ -603,46 +656,56 @@ public class AppIntegrationTest
     @Test
     void testUnknownContinent()
     {
-        assertTrue(app.countriesInContinent("Unknown").isEmpty());
-        assertEquals(0L, app.continentPopulation("Unknown"));
+        assertTrue(app.countriesInContinent("Unknown").isEmpty(),
+                "Unknown continent should return no countries");
+        assertEquals(0L, app.continentPopulation("Unknown"),
+                "Unknown continent should return zero population");
     }
 
     // Check an unknown region returns no countries or population.
     @Test
     void testUnknownRegion()
     {
-        assertTrue(app.countriesInRegion("Unknown").isEmpty());
-        assertEquals(0L, app.regionPopulation("Unknown"));
+        assertTrue(app.countriesInRegion("Unknown").isEmpty(),
+                "Unknown region should return no countries");
+        assertEquals(0L, app.regionPopulation("Unknown"),
+                "Unknown region should return zero population");
     }
 
     // Check an unknown country returns no cities or population.
     @Test
     void testUnknownCountry()
     {
-        assertTrue(app.citiesInCountry("Unknown").isEmpty());
-        assertEquals(0L, app.countryPopulation("Unknown"));
+        assertTrue(app.citiesInCountry("Unknown").isEmpty(),
+                "Unknown country should return no cities");
+        assertEquals(0L, app.countryPopulation("Unknown"),
+                "Unknown country should return zero population");
     }
 
     // Check an unknown district returns no cities or population.
     @Test
     void testUnknownDistrict()
     {
-        assertTrue(app.citiesInDistrict("Unknown").isEmpty());
-        assertEquals(0L, app.districtPopulation("Unknown"));
+        assertTrue(app.citiesInDistrict("Unknown").isEmpty(),
+                "Unknown district should return no cities");
+        assertEquals(0L, app.districtPopulation("Unknown"),
+                "Unknown district should return zero population");
     }
 
     // Check a city that does not exist returns null.
     @Test
     void testUnknownCity()
     {
-        assertNull(app.cityPopulation("NonExistentCity"));
+        assertNull(app.cityPopulation("NonExistentCity"),
+                "Unknown city should return null");
     }
 
     // Check an invalid city ID returns null.
     @Test
     void testUnknownCityId()
     {
-        assertNull(app.cityPopulation(-1L));
+        assertNull(app.cityPopulation(-1L),
+                "Invalid city ID should return null");
     }
 
     // Check a city's population can be retrieved using its ID.
@@ -655,14 +718,16 @@ public class AppIntegrationTest
                 .orElseThrow();
 
         assertEquals(Long.valueOf(7285000L),
-                app.cityPopulation(london.getId()));
+                app.cityPopulation(london.getId()),
+                "Incorrect population for London");
     }
 
     // Check that a city name shared by multiple cities returns null.
     @Test
     void testAmbiguousCityName()
     {
-        assertNull(app.cityPopulation("London"));
+        assertNull(app.cityPopulation("London"),
+                "Ambiguous city name should return null");
     }
 
     // Check requesting zero countries returns an empty list.
@@ -671,8 +736,9 @@ public class AppIntegrationTest
     {
         List<Country> countries = app.topCountriesInWorld(0);
 
-        assertNotNull(countries);
-        assertTrue(countries.isEmpty());
+        assertNotNull(countries, "Country list is null");
+        assertTrue(countries.isEmpty(),
+                "Zero limit should return no countries");
     }
 
     // Check requesting zero cities returns an empty list.
@@ -681,8 +747,9 @@ public class AppIntegrationTest
     {
         List<City> cities = app.topCitiesInWorld(0);
 
-        assertNotNull(cities);
-        assertTrue(cities.isEmpty());
+        assertNotNull(cities, "City list is null");
+        assertTrue(cities.isEmpty(),
+                "Zero limit should return no cities");
     }
 
     // Check requesting more countries than exist returns those available.
@@ -692,18 +759,23 @@ public class AppIntegrationTest
         List<Country> countries =
                 app.topCountriesInRegion("British Islands", 100);
 
-        assertNotNull(countries);
-        assertEquals(2, countries.size());
+        assertNotNull(countries, "Country list is null");
+        assertEquals(2, countries.size(),
+                "Only two countries should be returned");
     }
 
     // Check null and empty country or region names return zero.
     @Test
     void testNullAndBlankPopulationParameters()
     {
-        assertEquals(0L, app.countryPopulation(null));
-        assertEquals(0L, app.countryPopulation(""));
-        assertEquals(0L, app.regionPopulation(null));
-        assertEquals(0L, app.regionPopulation(""));
+        assertEquals(0L, app.countryPopulation(null),
+                "Null country should return zero population");
+        assertEquals(0L, app.countryPopulation(""),
+                "Empty country should return zero population");
+        assertEquals(0L, app.regionPopulation(null),
+                "Null region should return zero population");
+        assertEquals(0L, app.regionPopulation(""),
+                "Empty region should return zero population");
     }
 
     // Check spaces before and after a country name are ignored.
@@ -711,7 +783,8 @@ public class AppIntegrationTest
     void testCountryPopulationWithWhitespace()
     {
         assertEquals(59623400L,
-                app.countryPopulation(" United Kingdom "));
+                app.countryPopulation(" United Kingdom "),
+                "Whitespace should not affect the population result");
     }
 
     // Check the database connection can be closed.
@@ -725,18 +798,20 @@ public class AppIntegrationTest
         Connection testConnection =
                 db.connect(host + ":" + port, 0);
 
-        assertNotNull(testConnection);
+        assertNotNull(testConnection, "Could not open test connection");
 
         try
         {
-            assertFalse(testConnection.isClosed());
+            assertFalse(testConnection.isClosed(),
+                    "Test connection should be open");
         }
         finally
         {
             db.disconnect(testConnection);
         }
 
-        assertTrue(testConnection.isClosed());
+        assertTrue(testConnection.isClosed(),
+                "Test connection should be closed");
     }
 
     // Helper methods used by multiple tests
@@ -776,7 +851,8 @@ public class AppIntegrationTest
             long nonUrban = population.getPopulationNotInCities();
 
             // The population inside and outside cities should equal the total.
-            assertEquals(total, urban + nonUrban);
+            assertEquals(total, urban + nonUrban,
+                    "Population total does not match for " + population.getName());
 
             if (total > 0)
             {
@@ -784,23 +860,28 @@ public class AppIntegrationTest
                 assertEquals(100.0,
                         population.getPercentageInCities()
                                 + population.getPercentageNotInCities(),
-                        0.01);
+                        0.01,
+                        "Percentages do not add up to 100 for " + population.getName());
 
                 // Allow a small difference due to rounding.
                 assertEquals(urban * 100.0 / total,
-                        population.getPercentageInCities(), 0.01);
+                        population.getPercentageInCities(), 0.01,
+                        "Incorrect urban percentage for " + population.getName());
 
                 assertEquals(nonUrban * 100.0 / total,
-                        population.getPercentageNotInCities(), 0.01);
+                        population.getPercentageNotInCities(), 0.01,
+                        "Incorrect non-urban percentage for " + population.getName());
             }
             else
             {
                 // Locations with no population should have zero percentages.
                 assertEquals(0.0,
-                        population.getPercentageInCities(), 0.01);
+                        population.getPercentageInCities(), 0.01,
+                        "Urban percentage should be zero for " + population.getName());
 
                 assertEquals(0.0,
-                        population.getPercentageNotInCities(), 0.01);
+                        population.getPercentageNotInCities(), 0.01,
+                        "Non-urban percentage should be zero for " + population.getName());
             }
         }
     }
