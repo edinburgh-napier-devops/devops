@@ -1,4 +1,4 @@
 FROM amazoncorretto:26
-COPY hr/target/hr-0.1.0.12-jar-with-dependencies.jar /tmp/app.jar
+COPY hr/target/devops.jar /tmp
 WORKDIR /tmp
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "devops.jar", "db:3306", "30000"]
