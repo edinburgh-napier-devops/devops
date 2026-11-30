@@ -6,6 +6,8 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Population reports. Each report method has a comment where its SQL should go.
@@ -18,6 +20,7 @@ import java.util.List;
  * 7. Move complete ticket in Zube to done.
  */
 public class App {
+    private static final Logger LOGGER = Logger.getLogger(App.class.getName());
     private Connection con;
 
     public App() {
@@ -27,13 +30,15 @@ public class App {
         this.con = con;
     }
 
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public static void main(String[] args) {
         DBConnection dbConnection = new DBConnection();
         App app = new App();
         app.con = dbConnection.connect();
 
         if (app.con != null) {
-            System.out.println("Successfully connected");
+            LOGGER.info("Successfully connected");
             try {
                 // Change this block to test a report. Call the report method, then its print method.
                 // Report 1: all countries in the world.
@@ -235,13 +240,15 @@ public class App {
                 app.printLanguageReport(languages);
 
             } catch (Exception e) {
-                System.out.println(e.getMessage());
+                LOGGER.log(Level.WARNING, "Could not run reports", e);
             } finally {
                 dbConnection.disconnect(app.con);
             }
         }
     }
 
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public void printCountryReport(List<Country> countries) {
         if (countries == null) {
             System.out.println("No country report produced");
@@ -261,6 +268,8 @@ public class App {
         }
     }
 
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public void printCityReport(List<City> cities) {
         if (cities == null) {
             System.out.println("No city report produced");
@@ -278,6 +287,8 @@ public class App {
         }
     }
 
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public void printCapitalReport(List<City> capitals) {
         if (capitals == null) {
             System.out.println("No capital city report produced");
@@ -294,6 +305,8 @@ public class App {
         }
     }
 
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public void printPopulationReport(List<Population> populations) {
         if (populations == null) {
             System.out.println("No population report produced");
@@ -324,6 +337,8 @@ public class App {
         }
     }
 
+    // Report output goes to the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public void printLanguageReport(List<Language> languages) {
         if (languages == null) {
             System.out.println("No language report produced");
@@ -362,7 +377,7 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: allCountriesInWorld", e);
             return null;
         }
         return countries;
@@ -392,7 +407,7 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: countriesInContinent", e);
             return null;
         }
         return countries;
@@ -425,7 +440,7 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: countriesInRegion", e);
             return null;
         }
         return countries;
@@ -455,7 +470,7 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCountriesInWorld", e);
             return null;
         }
         return countries;
@@ -487,13 +502,15 @@ public class App {
                         rset.getString("Capital")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCountriesInContinent", e);
             return null;
         }
         return countries;
     }
 
     // 6. Top N countries in a region.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public List<Country> topCountriesInRegion(String region, int n) {
         if (region == null || region.trim().isEmpty()) {
             System.out.println("A region must be provided");
@@ -532,7 +549,7 @@ public class App {
                 return null;
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCountriesInRegion", e);
             return null;
         }
         return countries;
@@ -565,7 +582,7 @@ public class App {
         }
         catch (Exception e)
         {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: allCitiesInWorld", e);
             return null;
         }
         return cities;
@@ -595,7 +612,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInContinent", e);
             return null;
         }
         return cities;
@@ -625,7 +642,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInRegion", e);
             return null;
         }
         return cities;
@@ -655,7 +672,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInCountry", e);
             return null;
         }
         return cities;
@@ -685,7 +702,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: citiesInDistrict", e);
             return null;
         }
         return cities;
@@ -715,7 +732,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInWorld", e);
             return null;
         }
         return cities;
@@ -747,7 +764,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInContinent", e);
             return null;
         }
         return cities;
@@ -779,7 +796,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInRegion", e);
             return null;
         }
         return cities;
@@ -811,7 +828,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInCountry", e);
             return null;
         }
         return cities;
@@ -843,7 +860,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCitiesInDistrict", e);
             return null;
         }
         return cities;
@@ -871,7 +888,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: allCapitalsInWorld", e);
             return null;
         }
         return cities;
@@ -901,7 +918,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: capitalsInContinent", e);
             return null;
         }
         return cities;
@@ -931,7 +948,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: capitalsInRegion", e);
             return null;
         }
         return cities;
@@ -961,7 +978,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCapitalsInWorld", e);
             return null;
         }
         return cities;
@@ -993,7 +1010,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCapitalsInContinent", e);
             return null;
         }
         return cities;
@@ -1025,7 +1042,7 @@ public class App {
                         rset.getLong("Population")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: topCapitalsInRegion", e);
             return null;
         }
         return cities;
@@ -1063,7 +1080,7 @@ public class App {
                         rset.getDouble("NonCityPercentage")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: populationByContinent", e);
             return null;
         }
         return populations;
@@ -1101,7 +1118,7 @@ public class App {
                         rset.getDouble("NonCityPercentage")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: populationByRegion", e);
             return null;
         }
         return populations;
@@ -1146,7 +1163,7 @@ public class App {
                 populations.add(population);
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: populationByCountry", e);
             return null;
         }
 
@@ -1154,6 +1171,8 @@ public class App {
     }
 
     // 26. Population of the world.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public long worldPopulation() {
         String sql = "SELECT SUM(Population) AS WorldPopulation FROM country";
 
@@ -1170,7 +1189,7 @@ public class App {
             System.out.println("No world population data is available");
             return 0;
         } catch (Exception e) {
-            System.out.println("Unable to retrieve world population: " + e.getMessage());
+            LOGGER.log(Level.WARNING, "Unable to retrieve world population", e);
             return 0;
         }
     }
@@ -1187,12 +1206,14 @@ public class App {
                 }
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: continentPopulation", e);
         }
         return 0;
     }
 
     // 28. Population of a region.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public long regionPopulation(String region) {
         if (region == null || region.trim().isEmpty()) {
             System.out.println("A region must be provided");
@@ -1219,13 +1240,14 @@ public class App {
                 return 0;
             }
         } catch (Exception e) {
-            System.out.println("Could not retrieve region population: "
-                    + e.getMessage());
+            LOGGER.log(Level.WARNING, "Could not retrieve region population", e);
             return 0;
         }
     }
 
     // 29. Population of a country.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public long countryPopulation(String country)
     {
         if (country == null || country.trim().isEmpty())
@@ -1259,8 +1281,7 @@ public class App {
         }
         catch (Exception e)
         {
-            System.out.println("Could not retrieve country population: "
-                    + e.getMessage());
+            LOGGER.log(Level.WARNING, "Could not retrieve country population", e);
             return 0;
         }
     }
@@ -1286,7 +1307,7 @@ public class App {
             rset.close();
             stmt.close();
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: districtPopulation", e);
         }
 
         return population;
@@ -1300,6 +1321,8 @@ public class App {
 
     // A name may occur in several countries or districts. Only return a
     // population when the supplied details identify exactly one city.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public Long cityPopulation(String city, String countryCode, String district) {
         StringBuilder sql = new StringBuilder(
                 "SELECT ID, Name, CountryCode, District, Population FROM city WHERE Name = ?");
@@ -1332,7 +1355,7 @@ public class App {
                 }
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: cityPopulation", e);
             return null;
         }
 
@@ -1354,6 +1377,8 @@ public class App {
     }
 
     // The city table's primary key resolves any remaining name ambiguity.
+    // Keep user feedback in the console.
+    @SuppressWarnings("PMD.SystemPrintln")
     public Long cityPopulation(long cityId) {
         String sql = "SELECT Population FROM city WHERE ID = ?";
         try (PreparedStatement stmt = con.prepareStatement(sql)) {
@@ -1364,7 +1389,7 @@ public class App {
                 }
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: cityPopulation", e);
             return null;
         }
         System.out.println("No city found for ID: " + cityId);
@@ -1393,7 +1418,7 @@ public class App {
                         rset.getDouble("WorldPercentage")));
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.WARNING, "Report query failed: languageSpeakers", e);
             return null;
         }
         return languages;
