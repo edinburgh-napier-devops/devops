@@ -1,4 +1,4 @@
 FROM amazoncorretto:26
-COPY population/target/population-0.1.0.12-jar-with-dependencies.jar /tmp/app.jar
+COPY population/target/population.jar /tmp/
 WORKDIR /tmp
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "population.jar"]
